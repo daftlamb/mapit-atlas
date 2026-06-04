@@ -1,0 +1,1127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Mapit Atlas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Noto+Sans+SC:wght@300;400;500;700&family=Outfit:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+:root{
+  --bg:#f5f5f5;
+  --panel-bg:#fff;
+  --border:#e0e0e0;
+  --text:#1a1a1a;
+  --muted:#7d7d7d;
+  --accent:#39ff14;
+  --header-bg:#fff;
+  --canvas-bg:#ecebe6;
+  --header-h:44px;
+  --shadow:none;
+}
+[data-theme="dark"]{
+  --bg:#141414;
+  --panel-bg:#1e1e1e;
+  --border:#2b2b2b;
+  --text:#f0f0f0;
+  --muted:#777;
+  --accent:#39ff14;
+  --header-bg:#0f0f0f;
+  --canvas-bg:#191919;
+  --shadow:none;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{font-family:'Outfit','Noto Sans SC',sans-serif;background:var(--bg);color:var(--text);display:flex;flex-direction:column;font-size:13px}
+header{height:var(--header-h);flex-shrink:0;display:flex;align-items:center;gap:10px;padding:0 16px;background:var(--header-bg);border-bottom:1px solid var(--border);z-index:20}
+.brand{font-size:16px;font-weight:600;letter-spacing:-.2px}
+.brand span{color:var(--accent)}
+.header-spacer{flex:1}
+.btn,.icon-btn{height:30px;border:1px solid var(--border);border-radius:6px;background:none;color:var(--text);font-family:inherit;font-size:12px;cursor:pointer;transition:border-color .15s,color .15s,background .15s}
+.btn{padding:0 11px}
+.icon-btn{width:30px;padding:0;display:grid;place-items:center}
+.btn:hover,.icon-btn:hover{border-color:var(--accent);color:var(--accent)}
+#btnTheme{border-radius:50%;width:18px;height:18px;min-width:18px;font-size:0;background:linear-gradient(90deg,#111 50%,#f5f5f5 50%)}
+[data-theme="dark"] #btnTheme{background:linear-gradient(90deg,#f5f5f5 50%,#111 50%)}
+#app{flex:1;display:grid;grid-template-columns:308px minmax(0,1fr) 300px;min-height:0}
+aside{background:var(--panel-bg);border-right:1px solid var(--border);overflow:auto;min-height:0}
+#rightPanel{border-right:0;border-left:1px solid var(--border)}
+.panel-section{padding:14px 16px;border-bottom:1px solid var(--border)}
+.section-title{font-size:10px;font-weight:600;letter-spacing:.13em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+.search-box{position:relative}
+#regionSearch{width:100%;height:34px;border:1px solid var(--border);border-radius:7px;background:var(--bg);color:var(--text);padding:0 10px;font:inherit;outline:none}
+#regionSearch:focus{border-color:var(--accent)}
+#searchList{display:none;position:absolute;top:39px;left:0;right:0;border:1px solid var(--border);border-radius:8px;background:var(--panel-bg);box-shadow:var(--shadow);z-index:30;overflow:hidden}
+.search-item{padding:8px 10px;border-bottom:1px solid var(--border);cursor:pointer;font-size:12px}
+.search-item:last-child{border-bottom:0}
+.search-item:hover{background:var(--bg)}
+.quick-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:10px}
+.pill{border:1px solid var(--border);border-radius:999px;background:none;color:var(--text);font:inherit;font-size:11px;height:28px;cursor:pointer;transition:border-color .15s,color .15s,background .15s}
+.pill:hover,.pill.active{border-color:var(--accent);color:var(--accent);background:rgba(57,255,20,.06)}
+.toggle-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:9px}
+.toggle-row:last-child{margin-bottom:0}
+.toggle-row span{font-size:12px}
+.switch{position:relative;width:34px;height:19px;flex-shrink:0}
+.switch input{position:absolute;opacity:0}
+.track{position:absolute;inset:0;border-radius:10px;background:var(--border);transition:background .2s}
+.thumb{position:absolute;top:2px;left:2px;width:15px;height:15px;border-radius:50%;background:#fff;transition:transform .2s}
+.switch input:checked+.track{background:var(--accent)}
+.switch input:checked~.thumb{transform:translateX(15px)}
+.template-grid,.theme-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.template-card,.theme-card{border:2px solid var(--border);border-radius:8px;padding:8px;cursor:pointer;transition:border-color .15s,background .15s}
+.template-card:hover,.theme-card:hover{border-color:var(--muted)}
+.template-card.active,.theme-card.active{border-color:var(--accent);background:rgba(57,255,20,.05)}
+.template-card{height:34px;display:grid;place-items:center;padding:0 8px}
+.template-preview{display:none}
+.template-name,.theme-name{font-size:11px;text-align:center}
+.theme-swatch{height:32px;border-radius:5px;display:flex;overflow:hidden;margin-bottom:7px;border:1px solid var(--border)}
+.theme-swatch i{flex:1}
+.field{display:grid;gap:5px;margin-bottom:10px}
+.field label{font-size:11px;color:var(--muted)}
+.field input,.field select,.field textarea{width:100%;border:1px solid var(--border);border-radius:7px;background:var(--bg);color:var(--text);padding:7px 9px;font:inherit;outline:none}
+.field textarea{resize:none;min-height:70px;line-height:1.5}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--accent)}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.slider-row{display:grid;grid-template-columns:82px 1fr 34px;gap:8px;align-items:center;margin-bottom:10px}
+.slider-row label{font-size:11px;color:var(--muted)}
+.slider-row input{width:100%;accent-color:var(--accent)}
+.slider-row output{text-align:right;font-size:11px;color:var(--text)}
+#workspace{position:relative;min-width:0;min-height:0;background:var(--canvas-bg);display:grid;place-items:center;overflow:hidden}
+#workspace::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(0,0,0,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(0,0,0,.045) 1px,transparent 1px);background-size:16px 16px;opacity:.38}
+[data-theme="dark"] #workspace::before{background-image:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px)}
+#sheetWrap{position:relative;z-index:1;width:min(78vh,72vw);max-width:980px;aspect-ratio:var(--sheet-aspect, .707);display:grid;place-items:center;transition:width .2s}
+#sheet{width:100%;height:100%;background:#f8f5eb;box-shadow:none;position:relative;color:#202018}
+#sheetSvg{position:absolute;inset:0;width:100%;height:100%;display:block}
+#sheetSvg path,#sheetSvg line,#sheetSvg rect,#sheetSvg circle,#sheetSvg ellipse{vector-effect:non-scaling-stroke}
+.status-strip{display:none}
+.legend-row{display:flex;gap:7px;align-items:center}
+.legend-key{width:20px;height:1px;background:currentColor;display:inline-block}
+.export-stack{display:grid;gap:8px}
+.btn-wide{width:100%;height:34px}
+.note{font-size:11px;color:var(--muted);line-height:1.55}
+.data-list{display:grid;gap:7px}
+.data-card{border:1px solid var(--border);border-radius:8px;padding:8px;background:var(--bg)}
+.data-card strong{display:block;font-size:12px;margin-bottom:4px}
+.data-card span{display:block;font-size:11px;color:var(--muted);line-height:1.4}
+@media(max-width:980px){
+  #app{grid-template-columns:292px minmax(0,1fr)}
+  #rightPanel{display:none}
+}
+@media(max-width:720px){
+  body{overflow:auto}
+  html,body{height:auto;min-height:100%}
+  #app{display:flex;flex-direction:column}
+  aside{height:auto;max-height:none;border-right:0}
+  #workspace{min-height:620px}
+  #sheetWrap{width:92vw}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">Mapit <span>Atlas</span></div>
+  <button class="btn" id="randomBtn">Random plate</button>
+  <div class="header-spacer"></div>
+  <button class="btn" id="fitBtn">Fit</button>
+  <button class="icon-btn" id="btnTheme" title="Toggle theme"></button>
+</header>
+<main id="app">
+  <aside id="leftPanel">
+    <section class="panel-section">
+      <div class="section-title">Where</div>
+      <div class="search-box">
+        <input id="regionSearch" value="Italy" autocomplete="off" aria-label="Search region" />
+        <div id="searchList"></div>
+      </div>
+      <div class="quick-grid" id="quickRegions"></div>
+    </section>
+    <section class="panel-section">
+      <div class="section-title">Layers</div>
+      <div id="layerControls"></div>
+    </section>
+    <section class="panel-section">
+      <div class="section-title">Layout</div>
+      <div class="template-grid" id="templateGrid">
+        <div class="template-card" data-template="plate"><div class="template-preview"></div><div class="template-name">Atlas Plate</div></div>
+        <div class="template-card active" data-template="mosaic"><div class="template-preview"></div><div class="template-name">Survey Mosaic</div></div>
+        <div class="template-card" data-template="travel"><div class="template-preview"></div><div class="template-name">Travel Poster</div></div>
+        <div class="template-card" data-template="field"><div class="template-preview"></div><div class="template-name">Field Card</div></div>
+        <div class="template-card" data-template="minimal"><div class="template-preview"></div><div class="template-name">Minimal</div></div>
+      </div>
+    </section>
+    <section class="panel-section">
+      <div class="section-title">Text</div>
+      <div class="field"><label>Title</label><input id="titleInput" value="ITALY" /></div>
+      <div class="field"><label>Subtitle</label><input id="subtitleInput" value="Mediterranean survey mosaic" /></div>
+      <div class="field"><label>Notes</label><textarea id="notesInput">Coastline, selected settlements, drainage and graticule layers rendered as an editorial atlas study.</textarea></div>
+    </section>
+  </aside>
+  <section id="workspace">
+    <div id="sheetWrap">
+      <div id="sheet">
+        <svg id="sheetSvg" viewBox="0 0 1000 1414" role="img" aria-label="Atlas preview"></svg>
+        <div class="status-strip">
+          <span id="statusLeft">Natural Earth style / WGS84</span>
+          <span class="legend-row"><i class="legend-key"></i><span id="statusRight">1:10m preview</span></span>
+        </div>
+      </div>
+    </div>
+  </section>
+  <aside id="rightPanel">
+    <section class="panel-section">
+      <div class="section-title">Style</div>
+      <div class="theme-grid" id="themeGrid"></div>
+    </section>
+    <section class="panel-section">
+      <div class="section-title">Canvas</div>
+      <div class="pair">
+        <div class="field"><label>Size</label><select id="sizeSelect"><option value="a">A Series</option><option value="square">Square</option><option value="poster">Poster</option><option value="wide">Wide</option></select></div>
+        <div class="field"><label>Scale</label><select id="scaleSelect"><option value="1:110m">1:110m</option><option value="1:50m" selected>1:50m</option><option value="1:10m">1:10m</option><option value="1:5m">1:5m</option><option value="1:1m">1:1m</option><option value="Custom">Custom</option></select></div>
+      </div>
+      <div class="field"><label>Projection</label><select id="projectionSelect"><option>Equirectangular</option><option>Atlas pseudo-conic</option><option>Orthographic plate</option></select></div>
+      <div class="field"><label>Mapbox DEM token</label><input id="mapboxTokenInput" type="password" placeholder="Paste token for real Terrain-RGB" /></div>
+      <div class="slider-row"><label>Label density</label><input id="labelDensity" type="range" min="0" max="100" value="72" /><output>72</output></div>
+      <div class="slider-row"><label>Margins</label><input id="marginInput" type="range" min="40" max="140" value="82" /><output>82</output></div>
+    </section>
+    <section class="panel-section">
+      <div class="section-title">Export</div>
+      <div class="export-stack">
+        <button class="btn btn-wide" id="downloadSvg">Export SVG</button>
+        <button class="btn btn-wide" id="downloadPng">Export PNG</button>
+      </div>
+    </section>
+    <section class="panel-section">
+      <div class="section-title">Data Shape</div>
+      <div class="data-list" id="dataInfo"></div>
+      <p class="note" style="margin-top:10px">Prototype data is simplified and bundled for fast layout testing. The production version can replace these layers with Natural Earth 10m/50m/110m shapefiles.</p>
+    </section>
+  </aside>
+</main>
+<script src="./data/natural-earth-regions.js"></script>
+<script>
+if(!window.NATURAL_EARTH_REGIONS) window.NATURAL_EARTH_REGIONS = {};
+const THEMES={
+  etching:{name:'Etching',paper:'#fbfbf8',ink:'#161616',land:'#e8e8e1',water:'#f7f7f3',line:'#111',river:'#282828',accent:'#111',muted:'#777'},
+  archive:{name:'Archive',paper:'#f8f5eb',ink:'#202018',land:'#c9d2bc',water:'#dbe7e7',line:'#31403a',river:'#6d99ad',accent:'#d74c30',muted:'#7a766a'},
+  graphite:{name:'Graphite',paper:'#f3f3ef',ink:'#222',land:'#d8d8d2',water:'#ecece7',line:'#2b2b2b',river:'#666',accent:'#111',muted:'#777'},
+  ocean:{name:'Ocean',paper:'#eef7f6',ink:'#103137',land:'#cbd6b9',water:'#b9dce2',line:'#183d4a',river:'#277a90',accent:'#ff6b3d',muted:'#557075'},
+  night:{name:'Night',paper:'#151816',ink:'#e9efe2',land:'#26362c',water:'#11191f',line:'#c7d4c2',river:'#75a7b8',accent:'#b6ff59',muted:'#8b958c'},
+  survey:{name:'Survey',paper:'#faf8ef',ink:'#191919',land:'#ede8d7',water:'#f2f0e5',line:'#1f1f1f',river:'#48778a',accent:'#e1412e',muted:'#6e6a60'},
+  signal:{name:'Signal',paper:'#f4f1e8',ink:'#101010',land:'#e0e4cc',water:'#e8f0f1',line:'#1d281e',river:'#587d8a',accent:'#39ff14',muted:'#777'}
+};
+const REGIONS={
+  Italy:{
+    label:'Italy',
+    subtitle:'Mediterranean survey mosaic',
+    boundaryQuery:'Italy',
+    bounds:[6.2,36.2,18.8,47.3],
+    source:'Natural Earth 10m land, places',
+    land:[[[7.0,45.6],[9.6,45.4],[12.4,44.2],[13.1,42.4],[14.2,41.0],[16.2,40.0],[17.8,39.0],[16.4,38.0],[15.6,37.2],[14.4,38.2],[13.0,40.3],[11.6,42.4],[10.0,44.0],[7.0,45.6]]],
+    rivers:[[[7.7,45.1],[9.1,45.0],[10.4,44.8],[12.2,44.8]],[[12.4,43.2],[12.0,42.5],[12.4,41.9]],[[15.3,41.4],[15.7,40.8],[16.4,40.2]]],
+    lakes:[[[10.54,45.78],[10.78,45.82],[10.88,45.65],[10.64,45.57],[10.54,45.78]],[[9.2,45.9],[9.45,46.0],[9.55,45.82],[9.25,45.78],[9.2,45.9]]],
+    cities:[[12.50,41.90,'Roma',1],[9.19,45.46,'Milano',1],[14.27,40.85,'Napoli',1],[12.33,45.44,'Venezia',2],[11.26,43.77,'Firenze',2],[13.36,38.12,'Palermo',2],[7.68,45.07,'Torino',2],[15.09,37.50,'Catania',3]]
+  },
+  Iceland:{
+    label:'Iceland',
+    subtitle:'North Atlantic field plate',
+    boundaryQuery:'Iceland',
+    bounds:[-25,63,-13,67.8],
+    source:'10m land, rivers, places',
+    land:[[
+      [-24.5,65.4],[-24.0,64.8],[-23.1,64.7],[-22.4,64.5],[-21.2,64.1],[-19.6,63.7],[-18.4,63.4],[-17.2,63.7],[-16.2,63.8],[-14.6,64.2],[-13.5,65.0],[-13.6,66.0],[-14.6,66.5],[-15.7,66.2],[-16.9,66.5],[-18.1,66.2],[-19.0,66.6],[-20.4,66.1],[-21.6,66.5],[-22.7,66.2],[-23.8,66.0],[-24.5,65.4]
+    ]],
+    rivers:[[[-22.0,65.6],[-21.0,65.2],[-20.2,64.8],[-19.3,64.1]],[[-17.6,65.9],[-18.1,65.3],[-18.6,64.5],[-19.0,63.9]],[[-15.9,65.5],[-16.4,65.0],[-16.7,64.4]]],
+    lakes:[[[-18.9,64.4],[-18.4,64.5],[-18.2,64.2],[-18.7,64.0],[-19.0,64.2],[-18.9,64.4]]],
+    cities:[[-21.94,64.15,'Reykjavik',1],[-18.09,65.68,'Akureyri',2],[-14.39,65.26,'Egilsstadir',3],[-22.56,64.0,'Keflavik',3]]
+  },
+  Japan:{
+    label:'Japan',
+    subtitle:'Pacific archipelago study',
+    boundaryQuery:'Japan',
+    bounds:[128,30,146,46],
+    source:'10m coastline, places',
+    land:[
+      [[130.2,31.0],[131.6,31.4],[132.3,32.1],[131.4,33.0],[130.2,33.5],[129.5,32.7],[130.2,31.0]],
+      [[132.1,33.1],[134.0,33.4],[134.8,34.0],[134.1,34.5],[132.6,34.3],[132.1,33.1]],
+      [[134.8,34.2],[136.6,34.5],[138.4,35.2],[140.7,36.2],[141.8,38.0],[141.3,40.2],[140.0,41.2],[139.1,39.5],[137.9,37.0],[136.4,35.6],[134.8,34.2]],
+      [[140.5,41.4],[142.2,42.0],[144.5,43.2],[145.6,44.3],[144.2,45.3],[142.0,45.1],[140.5,43.7],[140.5,41.4]],
+      [[127.7,26.0],[128.5,26.6],[128.1,27.3],[127.3,26.7],[127.7,26.0]]
+    ],
+    rivers:[[[139.7,35.8],[139.5,36.2],[139.2,36.8]],[[136.8,35.1],[137.2,35.8],[137.5,36.6]],[[141.0,38.3],[140.5,38.8],[140.2,39.5]]],
+    lakes:[[[136.0,35.1],[136.4,35.3],[136.6,35.1],[136.2,34.9],[136.0,35.1]]],
+    cities:[[139.76,35.68,'Tokyo',1],[135.50,34.69,'Osaka',1],[141.35,43.06,'Sapporo',2],[130.40,33.59,'Fukuoka',2],[136.91,35.18,'Nagoya',2]]
+  },
+  Taiwan:{
+    label:'Taiwan',
+    subtitle:'Island margin and settlement plate',
+    boundaryQuery:'Taiwan',
+    bounds:[119.4,21.5,122.4,25.6],
+    source:'10m land, cities, graticule',
+    land:[[[120.0,22.0],[120.4,21.8],[121.1,22.5],[121.8,24.0],[122.0,24.7],[121.6,25.3],[120.9,25.2],[120.3,24.2],[119.9,23.0],[120.0,22.0]]],
+    rivers:[[[120.9,24.7],[120.8,24.1],[120.7,23.6]],[[121.2,24.1],[120.9,23.5],[120.5,23.0]],[[121.4,23.3],[121.0,22.8]]],
+    lakes:[[[120.88,23.87],[120.95,23.88],[120.99,23.84],[120.9,23.8],[120.88,23.87]]],
+    cities:[[121.56,25.04,'Taipei',1],[120.67,24.15,'Taichung',2],[120.30,22.63,'Kaohsiung',1],[120.20,23.0,'Tainan',2],[121.6,23.98,'Hualien',3]]
+  },
+  Mediterranean:{
+    label:'Mediterranean',
+    subtitle:'Basin overview sheet',
+    bounds:[-6,30,37,46.5],
+    source:'50m land, boundaries, places',
+    land:[
+      [[-6,35.5],[-2,36.8],[2,41.0],[6,43.0],[13,44.5],[18,45.5],[23,40.8],[30,41.0],[36,36.0],[35,31.0],[29,31.3],[23,32.0],[17,34.5],[11,36.2],[5,36.7],[-1,35.7],[-6,35.5]],
+      [[8.2,40.0],[9.5,40.8],[9.2,41.5],[8.3,41.0],[8.2,40.0]],
+      [[12.0,37.0],[14.8,37.5],[15.5,38.2],[13.4,38.4],[12.0,37.0]],
+      [[20.0,34.8],[22.5,35.4],[23.8,35.0],[22.0,34.5],[20.0,34.8]]
+    ],
+    rivers:[[[2.2,41.2],[1.3,40.4],[0.8,39.2]],[[14.6,45.2],[15.0,43.5],[15.8,41.6]],[[30.8,31.4],[31.2,30.9],[31.4,30.3]]],
+    lakes:[],
+    cities:[[2.17,41.38,'Barcelona',1],[12.48,41.89,'Rome',1],[23.73,37.98,'Athens',1],[29.0,41.01,'Istanbul',1],[31.24,30.04,'Cairo',1],[5.37,43.3,'Marseille',2]]
+  }
+};
+const state={
+  region:'Italy',
+  template:'mosaic',
+  theme:'etching',
+  size:'a',
+  scale:'1:50m',
+  projection:'Equirectangular',
+  density:72,
+  margin:82,
+  title:'ITALY',
+  subtitle:'Mediterranean survey mosaic',
+  notes:'Coastline, selected settlements, drainage and graticule layers rendered as an editorial atlas study.',
+  mapboxToken:localStorage.getItem('mapitAtlasMapboxToken')||'',
+  terrain:null,
+  terrainLoading:false,
+  view:null,
+  boundaries:{},
+  loadingBoundary:false,
+  layers:{land:true,water:true,relief:true,contours:true,tiles:true,coastline:true,rivers:true,lakes:true,cities:false,graticule:false,borders:false,scale:true,inset:false,legend:false}
+};
+const layerLabels={land:'Land mass',water:'Ocean tint',relief:'Hillshade',contours:'Contours',tiles:'Image tiles',coastline:'Coastline',rivers:'Rivers',lakes:'Lakes',cities:'Cities',graticule:'Coordinate frame',borders:'Admin lines',scale:'Scale bar',inset:'Inset map',legend:'Legend'};
+const $=sel=>document.querySelector(sel);
+const svg=$('#sheetSvg');
+function esc(str){return String(str).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
+function pathFrom(coords,proj){return coords.map((p,i)=>`${i?'L':'M'}${proj(p)[0].toFixed(2)} ${proj(p)[1].toFixed(2)}`).join(' ')+'Z'}
+function lineFrom(coords,proj){return coords.map((p,i)=>`${i?'L':'M'}${proj(p)[0].toFixed(2)} ${proj(p)[1].toFixed(2)}`).join(' ')}
+function openPathFrom(coords,proj){return coords.map((p,i)=>`${i?'L':'M'}${proj(p)[0].toFixed(2)} ${proj(p)[1].toFixed(2)}`).join(' ')}
+function currentRegion(){return REGIONS[state.region]}
+function currentTheme(){return THEMES[state.theme]}
+function currentBoundary(){return state.boundaries[state.region]||null}
+function scalePadding(){
+  if(state.scale==='1:110m')return .34;
+  if(state.scale==='1:10m')return -.08;
+  if(state.scale==='1:5m')return -.18;
+  if(state.scale==='1:1m')return -.32;
+  if(state.scale==='Custom')return .02;
+  return .12;
+}
+function boundsPad(bounds,pct=.08){const [x0,y0,x1,y1]=bounds;const dx=x1-x0,dy=y1-y0;return [x0-dx*pct,y0-dy*pct,x1+dx*pct,y1+dy*pct]}
+function resetView(){
+  const b=boundsPad(currentRegion().bounds,scalePadding());
+  state.view={region:state.region,cx:(b[0]+b[2])/2,cy:(b[1]+b[3])/2,zoom:1};
+  state.terrain=null;
+}
+function ensureView(){
+  if(!state.view||state.view.region!==state.region)resetView();
+  return state.view;
+}
+function viewportBounds(){
+  const region=currentRegion();
+  const base=boundsPad(region.bounds,scalePadding());
+  const view=ensureView();
+  const zoom=Math.max(1,Math.min(24,view.zoom||1));
+  const dx=(base[2]-base[0])/zoom;
+  const dy=(base[3]-base[1])/zoom;
+  return [view.cx-dx/2,view.cy-dy/2,view.cx+dx/2,view.cy+dy/2];
+}
+function mapDataQuality(){
+  const z=detailTerrainZoom();
+  if(z>=9)return 'z9 dem contour';
+  return 'overview dem contour';
+}
+function pointLineDistance(p,a,b){
+  const x=p[0],y=p[1],x1=a[0],y1=a[1],x2=b[0],y2=b[1];
+  const dx=x2-x1,dy=y2-y1;
+  if(dx===0&&dy===0)return Math.hypot(x-x1,y-y1);
+  const t=Math.max(0,Math.min(1,((x-x1)*dx+(y-y1)*dy)/(dx*dx+dy*dy)));
+  return Math.hypot(x-(x1+t*dx),y-(y1+t*dy));
+}
+function simplifyRing(points,tolerance){
+  if(points.length<=12)return points;
+  const keep=new Uint8Array(points.length);
+  keep[0]=1;keep[points.length-1]=1;
+  const stack=[[0,points.length-1]];
+  while(stack.length){
+    const [first,last]=stack.pop();
+    let maxDist=0,index=0;
+    for(let i=first+1;i<last;i++){
+      const dist=pointLineDistance(points[i],points[first],points[last]);
+      if(dist>maxDist){maxDist=dist;index=i}
+    }
+    if(maxDist>tolerance){
+      keep[index]=1;
+      stack.push([first,index],[index,last]);
+    }
+  }
+  const simplified=points.filter((_,i)=>keep[i]);
+  if(simplified.length&&(
+    simplified[0][0]!==simplified[simplified.length-1][0]||
+    simplified[0][1]!==simplified[simplified.length-1][1]
+  )) simplified.push(simplified[0]);
+  return simplified;
+}
+function ringTouchesBounds(ring,bounds){
+  const [x0,y0,x1,y1]=boundsPad(bounds,.18);
+  return ring.some(([x,y])=>x>=x0&&x<=x1&&y>=y0&&y<=y1);
+}
+function geojsonToPolygons(geojson,region){
+  const raw=geojson.type==='Polygon'
+    ? [geojson.coordinates[0]]
+    : geojson.type==='MultiPolygon'
+      ? geojson.coordinates.map(poly=>poly[0])
+      : [];
+  const span=Math.max(region.bounds[2]-region.bounds[0],region.bounds[3]-region.bounds[1]);
+  const tolerance=span/12000;
+  const polygons=raw
+    .filter(ring=>ring&&ring.length>4&&ringTouchesBounds(ring,region.bounds))
+    .map(ring=>simplifyRing(ring.map(p=>[Number(p[0]),Number(p[1])]),tolerance))
+    .filter(ring=>ring.length>4);
+  return polygons;
+}
+async function loadBoundary(name){
+  const region=REGIONS[name];
+  if(!region.boundaryQuery||state.boundaries[name])return;
+  if(window.NATURAL_EARTH_REGIONS[name]){
+    state.boundaries[name]={polygons:window.NATURAL_EARTH_REGIONS[name],source:'Natural Earth 10m local'};
+    render();
+    return;
+  }
+  state.loadingBoundary=true;
+  render();
+  try{
+    const url='https://nominatim.openstreetmap.org/search?format=json&polygon_geojson=1&limit=1&q='+encodeURIComponent(region.boundaryQuery);
+    const res=await fetch(url,{headers:{'Accept-Language':'en'}});
+    if(!res.ok)throw new Error('Boundary request failed');
+    const data=await res.json();
+    const item=data.find(d=>d.geojson&&(d.geojson.type==='Polygon'||d.geojson.type==='MultiPolygon'));
+    if(!item)throw new Error('No polygon in result');
+    const polygons=geojsonToPolygons(item.geojson,region);
+    if(polygons.length){
+      state.boundaries[name]={polygons,source:'Nominatim polygon preview'};
+    }
+  }catch(err){
+    console.warn(err);
+    state.boundaries[name]={polygons:null,source:'Bundled simplified fallback'};
+  }finally{
+    state.loadingBoundary=false;
+    render();
+  }
+}
+function makeProj(bounds,rect){
+  const [x0,y0,x1,y1]=bounds;
+  const sx=rect.w/(x1-x0),sy=rect.h/(y1-y0),s=Math.min(sx,sy);
+  const ox=rect.x+(rect.w-(x1-x0)*s)/2;
+  const oy=rect.y+(rect.h-(y1-y0)*s)/2;
+  return ([lon,lat])=>{
+    let x=ox+(lon-x0)*s;
+    let y=oy+(y1-lat)*s;
+    if(state.projection==='Atlas pseudo-conic'){
+      const cx=rect.x+rect.w/2;
+      const t=(y-rect.y)/rect.h-.5;
+      x+=(x-cx)*t*.10;
+    }
+    if(state.projection==='Orthographic plate'){
+      const cx=rect.x+rect.w/2,cy=rect.y+rect.h/2;
+      const dx=(x-cx)/rect.w,dy=(y-cy)/rect.h;
+      x=cx+Math.sin(dx*2.2)*rect.w/2.2;
+      y=cy+Math.sin(dy*2.0)*rect.h/2.0;
+    }
+    return [x,y];
+  };
+}
+function lonToTileX(lon,z){return Math.floor((lon+180)/360*Math.pow(2,z))}
+function latToTileY(lat,z){
+  const rad=lat*Math.PI/180,n=Math.pow(2,z);
+  return Math.floor((1-Math.log(Math.tan(rad)+1/Math.cos(rad))/Math.PI)/2*n);
+}
+function tileBounds(x,y,z){
+  const n=Math.pow(2,z);
+  const west=x/n*360-180;
+  const east=(x+1)/n*360-180;
+  const north=Math.atan(Math.sinh(Math.PI*(1-2*y/n)))*180/Math.PI;
+  const south=Math.atan(Math.sinh(Math.PI*(1-2*(y+1)/n)))*180/Math.PI;
+  return [west,south,east,north];
+}
+function terrainTileRange(bounds,z){
+  const n=Math.pow(2,z);
+  const x0=Math.max(0,Math.min(n-1,lonToTileX(bounds[0],z)));
+  const x1=Math.max(0,Math.min(n-1,lonToTileX(bounds[2],z)));
+  const y0=Math.max(0,Math.min(n-1,latToTileY(bounds[3],z)));
+  const y1=Math.max(0,Math.min(n-1,latToTileY(bounds[1],z)));
+  return {x0:Math.min(x0,x1),x1:Math.max(x0,x1),y0:Math.min(y0,y1),y1:Math.max(y0,y1)};
+}
+function terrainTileCount(bounds,z){
+  const r=terrainTileRange(bounds,z);
+  return (r.x1-r.x0+1)*(r.y1-r.y0+1);
+}
+function terrainZoom(bounds){
+  const span=Math.max(bounds[2]-bounds[0],bounds[3]-bounds[1]);
+  let z=9;
+  if(span>26)z=6;
+  else if(span>12)z=7;
+  else if(span>6)z=8;
+  const maxTiles=24;
+  while(z>5&&terrainTileCount(bounds,z)>maxTiles)z--;
+  return z;
+}
+function terrainKey(region){
+  const b=viewportBounds();
+  const z=terrainZoom(b);
+  return `${state.region}:${state.scale}:${z}:${b.map(n=>n.toFixed(3)).join(',')}:${state.mapboxToken.slice(-8)}`;
+}
+function detailTerrainZoom(){
+  return terrainZoom(viewportBounds());
+}
+function sampleTerrainTiles(bounds,z,maxTiles=Infinity){
+  const {x0,x1,y0,y1}=terrainTileRange(bounds,z);
+  const cx=(x0+x1)/2,cy=(y0+y1)/2;
+  const tiles=[];
+  for(let y=y0;y<=y1;y++){
+    for(let x=x0;x<=x1;x++){
+      tiles.push({x,y,z,bounds:tileBounds(x,y,z),d:Math.hypot(x-cx,y-cy)});
+    }
+  }
+  tiles.sort((a,b)=>a.d-b.d);
+  return tiles.slice(0,maxTiles);
+}
+function decodeMapboxElevation(data,i){
+  return -10000+((data[i]*256*256+data[i+1]*256+data[i+2])*.1);
+}
+function makeHillshadeDataUrl(sourceCanvas){
+  const w=sourceCanvas.width,h=sourceCanvas.height;
+  const ctx=sourceCanvas.getContext('2d',{willReadFrequently:true});
+  const src=ctx.getImageData(0,0,w,h);
+  const out=document.createElement('canvas');
+  out.width=w;out.height=h;
+  const octx=out.getContext('2d');
+  const dst=octx.createImageData(w,h);
+  const elevations=new Float32Array(w*h);
+  for(let p=0;p<w*h;p++)elevations[p]=decodeMapboxElevation(src.data,p*4);
+  for(let y=1;y<h-1;y++){
+    for(let x=1;x<w-1;x++){
+      const idx=y*w+x;
+      const dzdx=(elevations[idx+1]-elevations[idx-1])*.5;
+      const dzdy=(elevations[idx+w]-elevations[idx-w])*.5;
+      const relief=Math.min(1,Math.hypot(dzdx,dzdy)/90);
+      const light=Math.max(-1,Math.min(1,(-dzdx*.62-dzdy*.78)/120));
+      const a=Math.round(18+relief*96+Math.max(0,light)*42);
+      const d=idx*4;
+      dst.data[d]=18;dst.data[d+1]=18;dst.data[d+2]=18;dst.data[d+3]=a;
+    }
+  }
+  octx.putImageData(dst,0,0);
+  return out.toDataURL('image/png');
+}
+function elevationGridFromCanvas(sourceCanvas,step=4){
+  const w=sourceCanvas.width,h=sourceCanvas.height;
+  const ctx=sourceCanvas.getContext('2d',{willReadFrequently:true});
+  const src=ctx.getImageData(0,0,w,h).data;
+  const cols=Math.floor((w-1)/step)+1;
+  const rows=Math.floor((h-1)/step)+1;
+  const values=new Float32Array(cols*rows);
+  for(let row=0;row<rows;row++){
+    for(let col=0;col<cols;col++){
+      const x=Math.min(w-1,col*step),y=Math.min(h-1,row*step);
+      values[row*cols+col]=decodeMapboxElevation(src,(y*w+x)*4);
+    }
+  }
+  return {cols,rows,step,w,h,values};
+}
+function edgePoint(a,b,va,vb,level){
+  const t=vb===va ? .5 : (level-va)/(vb-va);
+  return [a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
+}
+function contourSegmentsFromGrid(grid,level){
+  const segs=[];
+  const {cols,rows,step,values}=grid;
+  for(let y=0;y<rows-1;y++){
+    for(let x=0;x<cols-1;x++){
+      const v0=values[y*cols+x],v1=values[y*cols+x+1],v2=values[(y+1)*cols+x+1],v3=values[(y+1)*cols+x];
+      const p0=[x*step,y*step],p1=[(x+1)*step,y*step],p2=[(x+1)*step,(y+1)*step],p3=[x*step,(y+1)*step];
+      const pts=[];
+      if((v0<level)!==(v1<level))pts.push(edgePoint(p0,p1,v0,v1,level));
+      if((v1<level)!==(v2<level))pts.push(edgePoint(p1,p2,v1,v2,level));
+      if((v2<level)!==(v3<level))pts.push(edgePoint(p2,p3,v2,v3,level));
+      if((v3<level)!==(v0<level))pts.push(edgePoint(p3,p0,v3,v0,level));
+      if(pts.length===2)segs.push([pts[0],pts[1]]);
+      if(pts.length===4){segs.push([pts[0],pts[1]],[pts[2],pts[3]])}
+    }
+  }
+  return segs;
+}
+function stitchSegments(segs){
+  const buckets=new Map(),lines=[];
+  const segIndex=new Map(segs.map((seg,i)=>[seg,i]));
+  const key=p=>`${Math.round(p[0]*10)/10},${Math.round(p[1]*10)/10}`;
+  segs.forEach(seg=>{
+    const a=key(seg[0]),b=key(seg[1]);
+    if(!buckets.has(a))buckets.set(a,[]);
+    if(!buckets.has(b))buckets.set(b,[]);
+    buckets.get(a).push(seg);
+    buckets.get(b).push(seg);
+  });
+  const used=new Set();
+  segs.forEach((seg,startIndex)=>{
+    if(used.has(startIndex))return;
+    used.add(startIndex);
+    let line=[seg[0],seg[1]];
+    let changed=true;
+    while(changed){
+      changed=false;
+      for(const atStart of [true,false]){
+        const p=atStart?line[0]:line[line.length-1];
+        const candidates=buckets.get(key(p))||[];
+        for(const next of candidates){
+          const idx=segIndex.get(next);
+          if(used.has(idx))continue;
+          const ka=key(next[0]),kb=key(next[1]),kp=key(p);
+          const add=ka===kp?next[1]:kb===kp?next[0]:null;
+          if(!add)continue;
+          used.add(idx);
+          if(atStart)line.unshift(add);else line.push(add);
+          changed=true;
+          break;
+        }
+        if(changed)break;
+      }
+    }
+    if(line.length>2)lines.push(line);
+  });
+  return lines;
+}
+function contoursFromTerrainCanvas(sourceCanvas,tile){
+  const grid=elevationGridFromCanvas(sourceCanvas,8);
+  let min=Infinity,max=-Infinity;
+  for(const v of grid.values){if(v<min)min=v;if(v>max)max=v}
+  if(!Number.isFinite(min)||!Number.isFinite(max)||max-min<80)return [];
+  const interval=ensureView().zoom>=6?100:200;
+  const first=Math.ceil(min/interval)*interval;
+  const contours=[];
+  for(let level=first;level<=max;level+=interval){
+    const segs=contourSegmentsFromGrid(grid,level);
+    stitchSegments(segs).forEach(line=>{
+      if(line.length<4)return;
+      const points=line.map(([x,y])=>{
+        const lon=tile.bounds[0]+(x/grid.w)*(tile.bounds[2]-tile.bounds[0]);
+        const lat=tile.bounds[3]-(y/grid.h)*(tile.bounds[3]-tile.bounds[1]);
+        return [lon,lat];
+      });
+      contours.push({points,level,major:level%(interval*5)===0});
+    });
+  }
+  return contours.slice(0,360);
+}
+async function fetchTerrainTile(tile){
+  const cacheKey=`${tile.z}/${tile.x}/${tile.y}`;
+  if(fetchTerrainTile.cache&&fetchTerrainTile.cache.has(cacheKey))return fetchTerrainTile.cache.get(cacheKey);
+  if(!fetchTerrainTile.cache)fetchTerrainTile.cache=new Map();
+  const url=`https://api.mapbox.com/v4/mapbox.terrain-rgb/${tile.z}/${tile.x}/${tile.y}.pngraw?access_token=${encodeURIComponent(state.mapboxToken)}`;
+  const res=await fetch(url);
+  if(!res.ok)throw new Error(`Terrain tile ${res.status}`);
+  const blob=await res.blob();
+  const bmp=await createImageBitmap(blob);
+  const c=document.createElement('canvas');
+  c.width=bmp.width;c.height=bmp.height;
+  c.getContext('2d').drawImage(bmp,0,0);
+  const decoded={hillshade:makeHillshadeDataUrl(c),contours:contoursFromTerrainCanvas(c,tile)};
+  fetchTerrainTile.cache.set(cacheKey,decoded);
+  return decoded;
+}
+async function loadMapboxTerrain(){
+  if(!state.mapboxToken){
+    state.terrain=null;
+    render();
+    return;
+  }
+  const key=terrainKey(currentRegion());
+  if(state.terrain&&state.terrain.key===key)return;
+  state.terrainLoading=true;
+  render();
+  const b=viewportBounds();
+  const z=terrainZoom(b);
+  const tiles=sampleTerrainTiles(b,z);
+  try{
+    const loaded=[];
+    for(let i=0;i<tiles.length;i+=4){
+      const batch=tiles.slice(i,i+4);
+      const results=await Promise.all(batch.map(async tile=>{
+        try{
+          return {...tile,...await fetchTerrainTile(tile)};
+        }catch(err){
+          console.warn(err);
+          return null;
+        }
+      }));
+      loaded.push(...results.filter(Boolean));
+    }
+    if(key===terrainKey(currentRegion()))state.terrain={key,z,tiles:loaded,expected:tiles.length,source:'Mapbox Terrain-RGB + local contours'};
+  }catch(err){
+    console.warn(err);
+    if(key===terrainKey(currentRegion()))state.terrain=null;
+  }finally{
+    if(key===terrainKey(currentRegion())){
+      state.terrainLoading=false;
+      render();
+    }
+  }
+}
+function loadTerrainSources(){
+  loadMapboxTerrain();
+}
+function sheetSize(){
+  if(state.size==='square')return [1200,1200,.999];
+  if(state.size==='poster')return [1080,1440,.75];
+  if(state.size==='wide')return [1400,900,1.555];
+  return [1000,1414,.707];
+}
+function layout(){
+  const [w,h,aspect]=sheetSize();
+  document.documentElement.style.setProperty('--sheet-aspect',aspect);
+  svg.setAttribute('viewBox',`0 0 ${w} ${h}`);
+  const m=state.margin;
+  if(state.template==='mosaic')return {w,h,map:{x:m*.72,y:m*.72,w:w-m*1.44,h:h-m*2.85},titleY:h-m*.86,subY:h-m*.58,notesY:h-m*.36};
+  if(state.template==='travel')return {w,h,map:{x:m,y:h*.27,w:w-m*2,h:h*.55},titleY:h*.14,subY:h*.20,notesY:h*.86};
+  if(state.template==='field')return {w,h,map:{x:m,y:m,w:w*.62,h:h-m*2},titleY:m+20,subY:m+54,notesX:w*.72,notesY:m+92};
+  if(state.template==='minimal')return {w,h,map:{x:m*1.2,y:m*1.2,w:w-m*2.4,h:h-m*2.4},titleY:h-m*.92,subY:h-m*.55,notesY:h-m*.25};
+  return {w,h,map:{x:m,y:m+120,w:w-m*2,h:h-m*2-160},titleY:m+34,subY:m+68,notesY:h-m*.72};
+}
+function rectEl(x,y,w,h,attrs=''){return `<rect x="${x}" y="${y}" width="${w}" height="${h}" ${attrs}/>`}
+function textEl(text,x,y,size,attrs=''){return `<text x="${x}" y="${y}" font-size="${size}" ${attrs}>${esc(text)}</text>`}
+function seededRandom(seed){
+  let h=2166136261;
+  for(let i=0;i<seed.length;i++){h^=seed.charCodeAt(i);h=Math.imul(h,16777619)}
+  return ()=>{h+=0x6D2B79F5;let t=h;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return ((t^t>>>14)>>>0)/4294967296}
+}
+function renderSurveySheets(l,theme){
+  const tile=Math.min(l.map.w,l.map.h)/10;
+  const cols=Math.ceil(l.map.w/tile),rows=Math.ceil(l.map.h/tile);
+  const ox=l.map.x+(l.map.w-cols*tile)/2;
+  const oy=l.map.y+(l.map.h-rows*tile)/2;
+  let out='<g opacity=".42" clip-path="url(#mapClip)" stroke-linejoin="bevel" stroke-linecap="butt">';
+  for(let row=0;row<rows;row++){
+    for(let col=0;col<cols;col++){
+      const x=ox+col*tile;
+      const y=oy+row*tile;
+      const edge=row===0||col===0||row===rows-1||col===cols-1;
+      out+=rectEl(x,y,tile,tile,`fill="none" stroke="${theme.ink}" stroke-width=".28" stroke-dasharray="${edge?'3 5':'0'}"`);
+    }
+  }
+  out+='</g>';
+  return out;
+}
+function terrainValue(x,y,seed){
+  return Math.sin(x*.018+seed)*.48+Math.sin(y*.024-seed*.7)*.34+Math.sin((x+y)*.011+seed*1.7)*.28+Math.sin((x-y)*.016-seed)*.22;
+}
+function renderHillshade(l,theme){
+  if(state.terrain&&state.terrain.tiles&&state.terrain.tiles.length){
+    const proj=makeProj(viewportBounds(),l.map);
+    let out='<g clip-path="url(#mapClip)"><g clip-path="url(#landClip)" opacity=".9">';
+    state.terrain.tiles.forEach(tile=>{
+      const [w,s,e,n]=tile.bounds;
+      const [x0,y0]=proj([w,n]);
+      const [x1,y1]=proj([e,s]);
+      out+=`<image href="${tile.hillshade}" x="${Math.min(x0,x1).toFixed(1)}" y="${Math.min(y0,y1).toFixed(1)}" width="${Math.abs(x1-x0).toFixed(1)}" height="${Math.abs(y1-y0).toFixed(1)}" preserveAspectRatio="none" opacity=".82"/>`;
+    });
+    out+='</g></g>';
+    return out;
+  }
+  if(state.mapboxToken)return '';
+  const seed=state.region.length*1.37;
+  const step=18;
+  let out='<g clip-path="url(#mapClip)"><g clip-path="url(#landClip)" opacity=".9">';
+  for(let y=l.map.y;y<l.map.y+l.map.h;y+=step){
+    for(let x=l.map.x;x<l.map.x+l.map.w;x+=step){
+      const v=terrainValue(x,y,seed);
+      const shade=v>.35?theme.ink:theme.paper;
+      const op=v > .35 ? .055+Math.min(v,.9)*.075 : .035+Math.min(Math.abs(v),.9)*.05;
+      out+=rectEl(x,y,step+1,step+1,`fill="${shade}" opacity="${op.toFixed(3)}"`);
+    }
+  }
+  out+='</g></g>';
+  return out;
+}
+function renderContours(l,theme){
+  if(state.terrain&&state.terrain.tiles&&state.terrain.tiles.some(tile=>tile.contours&&tile.contours.length)){
+    const proj=makeProj(viewportBounds(),l.map);
+    let out='<g clip-path="url(#mapClip)"><g clip-path="url(#landClip)" fill="none" stroke-linejoin="bevel" stroke-linecap="butt">';
+    state.terrain.tiles.forEach(tile=>{
+      (tile.contours||[]).forEach(contour=>{
+        out+=`<path d="${openPathFrom(contour.points,proj)}" stroke="${theme.ink}" stroke-width="${contour.major ? .34 : .2}" opacity="${contour.major ? .42 : .24}"/>`;
+      });
+    });
+    out+='</g></g>';
+    return out;
+  }
+  if(state.mapboxToken)return '';
+  const seed=state.region.length*1.37;
+  const r=seededRandom(state.region+'contour');
+  const count=state.template==='mosaic'?230:110;
+  let out='<g clip-path="url(#mapClip)"><g clip-path="url(#landClip)" fill="none" stroke-linejoin="bevel" stroke-linecap="butt">';
+  for(let i=0;i<count;i++){
+    const cx=l.map.x+r()*l.map.w,cy=l.map.y+r()*l.map.h;
+    const rx=18+r()*92,ry=8+r()*42;
+    const waves=18+Math.floor(r()*14);
+    let d='';
+    for(let p=0;p<=waves;p++){
+      const a=Math.PI*2*p/waves;
+      const wobble=1+Math.sin(a*3+seed+i)*.11+Math.sin(a*5+i*.7)*.06;
+      const x=cx+Math.cos(a)*rx*wobble;
+      const y=cy+Math.sin(a)*ry*wobble;
+      d+=(p?'L':'M')+x.toFixed(1)+' '+y.toFixed(1);
+    }
+    out+=`<path d="${d}Z" stroke="${theme.ink}" stroke-width="${i % 6 === 0 ? .36 : .22}" opacity="${i % 6 === 0 ? .32 : .2}"/>`;
+  }
+  out+='</g></g>';
+  return out;
+}
+function renderImageTiles(l,theme){
+  const r=seededRandom(state.region+'tiles');
+  const tile=Math.min(l.map.w,l.map.h)/5.2;
+  const cols=Math.ceil(l.map.w/tile),rows=Math.ceil(l.map.h/tile);
+  const ox=l.map.x+(l.map.w-cols*tile)/2,oy=l.map.y+(l.map.h-rows*tile)/2;
+  let out='<g clip-path="url(#mapClip)">';
+  for(let row=0;row<rows;row++){
+    for(let col=0;col<cols;col++){
+      if(r()>.34)continue;
+      const x=ox+col*tile,y=oy+row*tile,w=tile,h=tile;
+      out+=`<g opacity=".42" clip-path="url(#landClip)">`;
+      out+=rectEl(x,y,w,h,`fill="${theme.ink}" opacity=".06" stroke="${theme.ink}" stroke-width=".22"`);
+      for(let k=0;k<8;k++){
+        const yy=y+h*(k+.5)/8;
+        out+=`<path d="M${x.toFixed(1)} ${yy.toFixed(1)}c${(w*.22).toFixed(1)} ${(r()*18-9).toFixed(1)} ${(w*.58).toFixed(1)} ${(r()*18-9).toFixed(1)} ${w.toFixed(1)} ${(r()*18-9).toFixed(1)}" stroke="${theme.paper}" stroke-width=".24" fill="none" opacity=".55"/>`;
+      }
+      out+='</g>';
+    }
+  }
+  out+='</g>';
+  return out;
+}
+function renderSurveyGlyphs(l,theme){
+  const x=Math.max(34,l.map.x-32),y=l.map.y+36;
+  let out=`<g fill="none" stroke="${theme.ink}" opacity=".56" stroke-linejoin="bevel" stroke-linecap="butt">`;
+  out+=`<circle cx="${x}" cy="${y}" r="28" stroke-width=".55"/><circle cx="${x}" cy="${y}" r="16" stroke-width=".38"/>`;
+  for(let a=0;a<360;a+=15){
+    const rad=a*Math.PI/180;
+    const r1=a%45===0?5:16,r2=28;
+    out+=`<path d="M${(x+Math.cos(rad)*r1).toFixed(1)} ${(y+Math.sin(rad)*r1).toFixed(1)}L${(x+Math.cos(rad)*r2).toFixed(1)} ${(y+Math.sin(rad)*r2).toFixed(1)}" stroke-width="${a % 45 === 0 ? .7 : .32}"/>`;
+  }
+  out+=`</g>`;
+  out+=textEl('N',x,y-38,12,`text-anchor="middle" fill="${theme.ink}" font-family="Outfit"`);
+  out+=textEl('S',x,y+48,12,`text-anchor="middle" fill="${theme.ink}" font-family="Outfit"`);
+  return out;
+}
+function render(){
+  const region=currentRegion(),theme=currentTheme(),l=layout();
+  const boundary=currentBoundary();
+  const landPolygons=boundary&&boundary.polygons?boundary.polygons:region.land;
+  const isSurvey=state.template==='mosaic'||state.theme==='etching';
+  $('#sheet').style.background=theme.paper;
+  $('#sheet').style.color=theme.ink;
+  $('#statusLeft').textContent=`${state.loadingBoundary?'Loading boundary':(boundary?boundary.source:region.source)} / WGS84`;
+  $('#statusRight').textContent=state.scale;
+  const viewBounds=viewportBounds();
+  const proj=makeProj(viewBounds,l.map);
+  const b=viewBounds;
+  const clipPaths=landPolygons.map(poly=>`<path d="${pathFrom(poly,proj)}"/>`).join('');
+  let out=`<defs>
+    <pattern id="paperGrid" width="30" height="30" patternUnits="userSpaceOnUse"><path d="M30 0H0V30" fill="none" stroke="${theme.ink}" stroke-width=".36" opacity=".06"/></pattern>
+    <pattern id="fineGrid" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M16 0H0V16" fill="none" stroke="${theme.ink}" stroke-width=".22" opacity=".12"/></pattern>
+    <clipPath id="mapClip">${rectEl(l.map.x,l.map.y,l.map.w,l.map.h)}</clipPath>
+    <clipPath id="landClip">${clipPaths}</clipPath>
+  </defs>`;
+  out+=rectEl(0,0,l.w,l.h,`fill="${theme.paper}"`);
+  out+=rectEl(0,0,l.w,l.h,`fill="url(#paperGrid)" opacity="${isSurvey ? .55 : 1}"`);
+  const frame=`fill="none" stroke="${theme.ink}" stroke-width=".42" opacity=".8" stroke-linejoin="bevel" stroke-linecap="butt" shape-rendering="geometricPrecision"`;
+  out+=rectEl(l.map.x,l.map.y,l.map.w,l.map.h,frame);
+  if(isSurvey&&state.layers.graticule)out+=renderSurveySheets(l,theme);
+  if(state.layers.water)out+=rectEl(l.map.x,l.map.y,l.map.w,l.map.h,`fill="${theme.water}" opacity="${isSurvey ? .42 : .76}"`);
+  if(isSurvey&&state.layers.graticule)out+=rectEl(l.map.x,l.map.y,l.map.w,l.map.h,`fill="url(#fineGrid)" clip-path="url(#mapClip)" opacity=".55"`);
+  if(state.layers.graticule&&!isSurvey){
+    const lonStep=(b[2]-b[0])>24?10:2,latStep=(b[3]-b[1])>14?5:1;
+    for(let lon=Math.ceil(b[0]/lonStep)*lonStep;lon<=b[2];lon+=lonStep){
+      out+=`<path d="${lineFrom([[lon,b[1]],[lon,b[3]]],proj)}" fill="none" stroke="${theme.ink}" stroke-width=".26" opacity=".13" stroke-linejoin="bevel" stroke-linecap="butt"/>`;
+    }
+    for(let lat=Math.ceil(b[1]/latStep)*latStep;lat<=b[3];lat+=latStep){
+      out+=`<path d="${lineFrom([[b[0],lat],[b[2],lat]],proj)}" fill="none" stroke="${theme.ink}" stroke-width=".26" opacity=".13" stroke-linejoin="bevel" stroke-linecap="butt"/>`;
+    }
+  }
+  if(state.layers.land){
+    landPolygons.forEach(poly=>{
+      out+=`<path d="${pathFrom(poly,proj)}" fill="${theme.land}" stroke="none" opacity="${isSurvey ? .42 : .78}" stroke-linejoin="bevel" stroke-linecap="butt" shape-rendering="geometricPrecision" clip-path="url(#mapClip)"/>`;
+    });
+  }
+  if(state.layers.relief)out+=renderHillshade(l,theme);
+  if(state.layers.tiles)out+=renderImageTiles(l,theme);
+  if(state.layers.contours)out+=renderContours(l,theme);
+  if(isSurvey&&state.layers.coastline){
+    landPolygons.forEach(poly=>{
+      const d=pathFrom(poly,proj);
+      out+=`<path d="${d}" fill="none" stroke="${theme.paper}" stroke-width="1.12" opacity=".7" stroke-linejoin="round" stroke-linecap="round" clip-path="url(#mapClip)"/>`;
+      out+=`<path d="${d}" fill="none" stroke="${theme.ink}" stroke-width=".42" opacity=".78" stroke-linejoin="round" stroke-linecap="round" shape-rendering="geometricPrecision" clip-path="url(#mapClip)"/>`;
+    });
+  }else if(state.layers.coastline){
+    landPolygons.forEach(poly=>{
+      const d=pathFrom(poly,proj);
+      out+=`<path d="${d}" fill="none" stroke="${theme.paper}" stroke-width="1.34" opacity=".75" stroke-linejoin="round" stroke-linecap="round" clip-path="url(#mapClip)"/>`;
+      out+=`<path d="${d}" fill="none" stroke="${theme.line}" stroke-width=".56" opacity=".9" stroke-linejoin="round" stroke-linecap="round" shape-rendering="geometricPrecision" clip-path="url(#mapClip)"/>`;
+    });
+  }
+  if(state.layers.borders){
+    landPolygons.forEach(poly=>{
+      const mid=Math.floor(poly.length/2);
+      const seg=[poly[0],poly[mid]];
+      out+=`<path d="${lineFrom(seg,proj)}" fill="none" stroke="${theme.ink}" stroke-width=".28" stroke-dasharray="4 6" opacity=".18" stroke-linejoin="bevel" stroke-linecap="butt" clip-path="url(#mapClip)"/>`;
+    });
+  }
+  if(state.layers.lakes)region.lakes.forEach(poly=>{
+    out+=`<path d="${pathFrom(poly,proj)}" fill="${theme.water}" stroke="${theme.river}" stroke-width=".34" opacity=".62" stroke-linejoin="round" stroke-linecap="round" clip-path="url(#mapClip)"/>`;
+  });
+  if(state.layers.rivers)region.rivers.forEach(line=>{
+    const d=lineFrom(line,proj);
+    out+=`<path d="${d}" fill="none" stroke="${theme.paper}" stroke-width="1.18" stroke-linecap="round" stroke-linejoin="round" opacity=".5" clip-path="url(#mapClip)"/>`;
+    out+=`<path d="${d}" fill="none" stroke="${theme.river}" stroke-width=".44" stroke-linecap="round" stroke-linejoin="round" opacity=".7" clip-path="url(#mapClip)"/>`;
+  });
+  if(state.layers.cities){
+    const maxCities=Math.round(1+region.cities.length*state.density/100);
+    region.cities.slice(0,maxCities).forEach(([lon,lat,name,rank])=>{
+      const [x,y]=proj([lon,lat]),r=rank===1?4.2:3;
+      if(isSurvey){
+        out+=`<path d="M${x-r} ${y}h${r*2}M${x} ${y-r}v${r*2}" stroke="${theme.ink}" stroke-width=".8" opacity=".74" stroke-linecap="butt"/>`;
+      }else{
+        out+=`<circle cx="${x}" cy="${y}" r="${r}" fill="${theme.accent}" stroke="${theme.paper}" stroke-width=".8"/>`;
+      }
+      out+=textEl(name,x+8,y+4,rank===1?14:12,`font-family="Outfit, Noto Sans SC, sans-serif" fill="${theme.ink}" font-weight="${rank===1?600:500}" opacity="${isSurvey ? .62 : .9}" letter-spacing="${isSurvey?1:0}" clip-path="url(#mapClip)"`);
+    });
+  }
+  if(state.layers.scale){
+    const sx=l.map.x+22,sy=l.map.y+l.map.h-30;
+    out+=`<g opacity=".82" stroke-linecap="butt"><path d="M${sx} ${sy}h110" stroke="${theme.ink}" stroke-width=".9"/><path d="M${sx} ${sy-7}v14M${sx+55} ${sy-5}v10M${sx+110} ${sy-7}v14" stroke="${theme.ink}" stroke-width=".55"/>${textEl('0',sx,sy+22,12,`fill="${theme.muted}"`)}${textEl('250 km',sx+78,sy+22,12,`fill="${theme.muted}"`)}</g>`;
+  }
+  if(state.layers.inset && state.template!=='minimal'){
+    const ix=l.w-state.margin-118,iy=state.template==='field'?l.h-state.margin-118:state.margin+8;
+    out+=`<g font-family="Outfit,Noto Sans SC,sans-serif" fill="${theme.muted}" opacity=".62">${textEl('LOCATOR',ix,iy+8,9,`letter-spacing="2"`)}${textEl(region.label.toUpperCase(),ix,iy+24,13,`letter-spacing="2" fill="${theme.ink}"`)}</g>`;
+  }
+  if(state.template==='mosaic'){
+    out+=renderSurveyGlyphs(l,theme);
+    out+=`<g font-family="Outfit,Noto Sans SC,sans-serif" fill="${theme.ink}" opacity=".82">${textEl(state.title,l.map.x+8,l.map.y+l.map.h+42,17,`letter-spacing="4"`)}${textEl(`${state.projection.toUpperCase()} / ${state.scale} / ${mapDataQuality().toUpperCase()}`,l.map.x+8,l.map.y+l.map.h+66,10,`fill="${theme.muted}" letter-spacing="2"`)}${textEl('MAPBOX TERRAIN + NATURAL EARTH BOUNDARY',l.map.x+l.map.w-8,l.map.y+l.map.h+66,10,`text-anchor="end" fill="${theme.muted}" letter-spacing="2"` )}</g>`;
+  }
+  if(state.template==='field'){
+    const tx=l.w*.72;
+    out+=textEl(state.title,tx,l.titleY,34,`font-family="Outfit, Noto Sans SC, sans-serif" font-weight="600" fill="${theme.ink}" letter-spacing="1"`);
+    out+=textEl(state.subtitle,tx,l.subY,15,`font-family="Outfit, Noto Sans SC, sans-serif" fill="${theme.muted}"`);
+    out+=`<foreignObject x="${tx}" y="${l.notesY}" width="${l.w-tx-state.margin}" height="320"><div xmlns="http://www.w3.org/1999/xhtml" style="font: 15px/1.55 Outfit,Noto Sans SC,sans-serif;color:${theme.ink};opacity:.82">${esc(state.notes)}</div></foreignObject>`;
+    out+=textEl(region.label.toUpperCase(),l.map.x,l.h-state.margin+38,20,`fill="${theme.muted}" font-family="Outfit" letter-spacing="4"`);
+  }else if(state.template==='mosaic'){
+    if(state.layers.legend){
+      const lx=l.map.x+state.margin*.8,ly=l.map.y+l.map.h-state.margin*.35;
+      out+=`<g font-family="Outfit,Noto Sans SC,sans-serif" font-size="11" fill="${theme.ink}" opacity=".68" stroke-linecap="butt"><path d="M${lx} ${ly}h28" stroke="${theme.ink}" stroke-width=".65"/><text x="${lx+38}" y="${ly+4}">coastline</text><path d="M${lx+126} ${ly}h28" stroke="${theme.ink}" stroke-width=".42" stroke-dasharray="3 5"/><text x="${lx+164}" y="${ly+4}">sheet edge</text><path d="M${lx+258} ${ly-5}h10M${lx+263} ${ly-10}v10" stroke="${theme.ink}" stroke-width=".65"/><text x="${lx+278}" y="${ly+4}">settlement</text></g>`;
+    }
+  }else if(state.template==='travel'){
+    out+=textEl(state.title,l.w/2,l.titleY,64,`text-anchor="middle" font-family="Outfit, Noto Sans SC, sans-serif" font-weight="600" fill="${theme.ink}" letter-spacing="3"`);
+    out+=textEl(state.subtitle,l.w/2,l.subY,18,`text-anchor="middle" font-family="Outfit, Noto Sans SC, sans-serif" fill="${theme.muted}"`);
+    out+=textEl(state.notes,l.w/2,l.notesY,16,`text-anchor="middle" font-family="Outfit, Noto Sans SC, sans-serif" fill="${theme.ink}" opacity=".72"`);
+  }else if(state.template==='minimal'){
+    out+=textEl(state.title,l.w/2,l.titleY,34,`text-anchor="middle" font-family="Outfit, Noto Sans SC, sans-serif" font-weight="600" fill="${theme.ink}" letter-spacing="2"`);
+    out+=textEl(state.subtitle,l.w/2,l.subY,15,`text-anchor="middle" font-family="Outfit, Noto Sans SC, sans-serif" fill="${theme.muted}"`);
+  }else{
+    out+=textEl(state.title,state.margin,l.titleY,38,`font-family="Outfit, Noto Sans SC, sans-serif" font-weight="600" fill="${theme.ink}" letter-spacing="2"`);
+    out+=textEl(state.subtitle,state.margin,l.subY,16,`font-family="Outfit, Noto Sans SC, sans-serif" fill="${theme.muted}"`);
+    out+=textEl(`${region.label.toUpperCase()} / ${state.projection.toUpperCase()} / ${state.scale}`,state.margin,l.h-state.margin+22,13,`font-family="Outfit" fill="${theme.muted}" letter-spacing="2"`);
+    if(state.layers.legend){
+      const ly=l.h-state.margin+48;
+      out+=`<g font-family="Outfit,Noto Sans SC,sans-serif" font-size="13" fill="${theme.muted}" stroke-linecap="butt"><circle cx="${state.margin+4}" cy="${ly-4}" r="3" fill="${theme.accent}"/><text x="${state.margin+16}" y="${ly}">settlement</text><path d="M${state.margin+118} ${ly-4}h36" stroke="${theme.river}" stroke-width=".65"/><text x="${state.margin+164}" y="${ly}">river</text><path d="M${state.margin+230} ${ly-4}h36" stroke="${theme.line}" stroke-width=".65"/><text x="${state.margin+276}" y="${ly}">coastline</text></g>`;
+    }
+  }
+  svg.innerHTML=out;
+  renderDataInfo();
+}
+function renderRegions(){
+  const wrap=$('#quickRegions');
+  wrap.innerHTML=Object.keys(REGIONS).map(k=>`<button class="pill ${k===state.region?'active':''}" data-region="${k}">${REGIONS[k].label}</button>`).join('');
+}
+function renderLayers(){
+  $('#layerControls').innerHTML=Object.entries(layerLabels).map(([key,label])=>`<label class="toggle-row"><span>${label}</span><span class="switch"><input type="checkbox" data-layer="${key}" ${state.layers[key]?'checked':''}/><i class="track"></i><i class="thumb"></i></span></label>`).join('');
+}
+function renderThemes(){
+  $('#themeGrid').innerHTML=Object.entries(THEMES).map(([key,t])=>`<div class="theme-card ${key===state.theme?'active':''}" data-theme-id="${key}"><div class="theme-swatch"><i style="background:${t.paper}"></i><i style="background:${t.land}"></i><i style="background:${t.water}"></i><i style="background:${t.accent}"></i></div><div class="theme-name">${t.name}</div></div>`).join('');
+}
+function renderDataInfo(){
+  const r=currentRegion();
+  const boundary=currentBoundary();
+  $('#dataInfo').innerHTML=[
+    ['Region',r.label],
+    ['Layers',Object.entries(state.layers).filter(x=>x[1]).length+' active'],
+    ['Cities',r.cities.length+' bundled points'],
+    ['Boundary',state.loadingBoundary?'Loading...':(boundary&&boundary.polygons?'High precision polygon':'Simplified fallback')],
+    ['Terrain',state.terrainLoading?'Loading Mapbox terrain...':(state.terrain&&state.terrain.tiles.length?`${state.terrain.source} z${state.terrain.z} / ${state.terrain.tiles.length}${state.terrain.expected?'/'+state.terrain.expected:''} tiles / ${state.terrain.tiles.reduce((sum,t)=>sum+(t.contours?t.contours.length:0),0)} contours`:'Procedural preview')],
+    ['Source mode',boundary?boundary.source:'Natural Earth-ready MVP']
+  ].map(([a,b])=>`<div class="data-card"><strong>${a}</strong><span>${b}</span></div>`).join('');
+}
+let terrainLoadTimer=null;
+function scheduleTerrainLoad(){
+  clearTimeout(terrainLoadTimer);
+  terrainLoadTimer=setTimeout(()=>loadTerrainSources(),420);
+}
+function svgPointFromEvent(e){
+  const pt=svg.createSVGPoint();
+  pt.x=e.clientX;pt.y=e.clientY;
+  return pt.matrixTransform(svg.getScreenCTM().inverse());
+}
+function pointInMap(p,map){
+  return p.x>=map.x&&p.x<=map.x+map.w&&p.y>=map.y&&p.y<=map.y+map.h;
+}
+function pointToGeo(p,map){
+  const b=viewportBounds();
+  const tx=(p.x-map.x)/map.w;
+  const ty=(p.y-map.y)/map.h;
+  return [b[0]+tx*(b[2]-b[0]),b[3]-ty*(b[3]-b[1])];
+}
+function applyZoomAt(p,map,factor){
+  const view=ensureView();
+  const base=boundsPad(currentRegion().bounds,scalePadding());
+  const before=pointToGeo(p,map);
+  const tx=(p.x-map.x)/map.w;
+  const ty=(p.y-map.y)/map.h;
+  view.zoom=Math.max(1,Math.min(24,view.zoom*factor));
+  const spanX=(base[2]-base[0])/view.zoom;
+  const spanY=(base[3]-base[1])/view.zoom;
+  view.cx=before[0]-tx*spanX+spanX/2;
+  view.cy=before[1]+ty*spanY-spanY/2;
+  if(!state.mapboxToken)state.terrain=null;
+  render();
+  scheduleTerrainLoad();
+}
+let panState=null;
+function startPan(e){
+  const l=layout();
+  const p=svgPointFromEvent(e);
+  if(!pointInMap(p,l.map))return;
+  panState={x:p.x,y:p.y,bounds:viewportBounds(),cx:ensureView().cx,cy:ensureView().cy};
+  svg.style.cursor='grabbing';
+}
+function movePan(e){
+  if(!panState)return;
+  const l=layout();
+  const p=svgPointFromEvent(e);
+  const dx=(p.x-panState.x)/l.map.w*(panState.bounds[2]-panState.bounds[0]);
+  const dy=(p.y-panState.y)/l.map.h*(panState.bounds[3]-panState.bounds[1]);
+  const view=ensureView();
+  view.cx=panState.cx-dx;
+  view.cy=panState.cy+dy;
+  if(!state.mapboxToken)state.terrain=null;
+  render();
+}
+function endPan(){
+  if(!panState)return;
+  panState=null;
+  svg.style.cursor='';
+  scheduleTerrainLoad();
+}
+function setRegion(name){
+  state.region=name;
+  resetView();
+  const r=currentRegion();
+  state.title=r.label.toUpperCase();
+  state.subtitle=r.subtitle;
+  $('#regionSearch').value=r.label;
+  $('#titleInput').value=state.title;
+  $('#subtitleInput').value=state.subtitle;
+  renderRegions();
+  render();
+  loadBoundary(name);
+  loadTerrainSources();
+}
+function wire(){
+  renderRegions();renderLayers();renderThemes();
+  $('#mapboxTokenInput').value=state.mapboxToken;
+  $('#quickRegions').addEventListener('click',e=>{const b=e.target.closest('[data-region]');if(b)setRegion(b.dataset.region)});
+  $('#layerControls').addEventListener('change',e=>{if(e.target.dataset.layer){state.layers[e.target.dataset.layer]=e.target.checked;render()}});
+  $('#templateGrid').addEventListener('click',e=>{const c=e.target.closest('[data-template]');if(!c)return;state.template=c.dataset.template;document.querySelectorAll('.template-card').forEach(el=>el.classList.toggle('active',el===c));render()});
+  $('#themeGrid').addEventListener('click',e=>{const c=e.target.closest('[data-theme-id]');if(!c)return;state.theme=c.dataset.themeId;renderThemes();render()});
+  $('#titleInput').addEventListener('input',e=>{state.title=e.target.value;render()});
+  $('#subtitleInput').addEventListener('input',e=>{state.subtitle=e.target.value;render()});
+  $('#notesInput').addEventListener('input',e=>{state.notes=e.target.value;render()});
+  $('#sizeSelect').addEventListener('change',e=>{state.size=e.target.value;render()});
+  $('#scaleSelect').addEventListener('change',e=>{state.scale=e.target.value;resetView();render();loadTerrainSources()});
+  $('#projectionSelect').addEventListener('change',e=>{state.projection=e.target.value;render()});
+  $('#mapboxTokenInput').addEventListener('change',e=>{
+    state.mapboxToken=e.target.value.trim();
+    localStorage.setItem('mapitAtlasMapboxToken',state.mapboxToken);
+    state.terrain=null;
+    loadTerrainSources();
+  });
+  $('#labelDensity').addEventListener('input',e=>{state.density=Number(e.target.value);e.target.nextElementSibling.value=e.target.value;render()});
+  $('#marginInput').addEventListener('input',e=>{state.margin=Number(e.target.value);e.target.nextElementSibling.value=e.target.value;render()});
+  $('#btnTheme').addEventListener('click',()=>document.documentElement.dataset.theme=document.documentElement.dataset.theme==='dark'?'light':'dark');
+  $('#fitBtn').addEventListener('click',()=>{$('#sheetWrap').style.width='min(78vh,72vw)'});
+  $('#randomBtn').addEventListener('click',()=>{
+    const regions=Object.keys(REGIONS),themes=Object.keys(THEMES),templates=['plate','travel','field','minimal'];
+    setRegion(regions[Math.floor(Math.random()*regions.length)]);
+    state.theme=themes[Math.floor(Math.random()*themes.length)];
+    state.template=templates[Math.floor(Math.random()*templates.length)];
+    document.querySelectorAll('.template-card').forEach(el=>el.classList.toggle('active',el.dataset.template===state.template));
+    renderThemes();render();
+    loadTerrainSources();
+  });
+  $('#regionSearch').addEventListener('input',e=>{
+    const q=e.target.value.toLowerCase().trim();
+    const matches=Object.keys(REGIONS).filter(k=>k.toLowerCase().includes(q)||REGIONS[k].label.toLowerCase().includes(q));
+    $('#searchList').style.display=matches.length&&q?'block':'none';
+    $('#searchList').innerHTML=matches.map(k=>`<div class="search-item" data-region="${k}">${REGIONS[k].label}<br><span style="color:var(--muted);font-size:11px">${REGIONS[k].subtitle}</span></div>`).join('');
+  });
+  $('#searchList').addEventListener('click',e=>{const item=e.target.closest('[data-region]');if(item){setRegion(item.dataset.region);$('#searchList').style.display='none'}});
+  $('#downloadSvg').addEventListener('click',downloadSvg);
+  $('#downloadPng').addEventListener('click',downloadPng);
+  svg.addEventListener('wheel',e=>{
+    const l=layout();
+    const p=svgPointFromEvent(e);
+    if(!pointInMap(p,l.map))return;
+    e.preventDefault();
+    applyZoomAt(p,l.map,e.deltaY<0?1.28:.78);
+  },{passive:false});
+  svg.addEventListener('mousedown',e=>{if(e.button===0)startPan(e)});
+  window.addEventListener('mousemove',movePan);
+  window.addEventListener('mouseup',endPan);
+}
+function svgMarkup(){
+  const clone=svg.cloneNode(true);
+  clone.setAttribute('xmlns','http://www.w3.org/2000/svg');
+  return '<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">\n'+clone.outerHTML;
+}
+function downloadBlob(blob,name){
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);a.download=name;a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),800);
+}
+function downloadSvg(){downloadBlob(new Blob([svgMarkup()],{type:'image/svg+xml'}),`mapit-atlas-${state.region.toLowerCase()}.svg`)}
+function downloadPng(){
+  const [w,h]=sheetSize();
+  const img=new Image();
+  const url=URL.createObjectURL(new Blob([svgMarkup()],{type:'image/svg+xml'}));
+  img.onload=()=>{
+    const c=document.createElement('canvas');c.width=w*2;c.height=h*2;
+    const ctx=c.getContext('2d');ctx.fillStyle=currentTheme().paper;ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(img,0,0,c.width,c.height);
+    c.toBlob(blob=>downloadBlob(blob,`mapit-atlas-${state.region.toLowerCase()}.png`),'image/png');
+    URL.revokeObjectURL(url);
+  };
+  img.src=url;
+}
+wire();
+render();
+loadBoundary(state.region);
+loadTerrainSources();
+</script>
+</body>
+</html>
