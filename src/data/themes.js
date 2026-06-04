@@ -1,0 +1,9 @@
+window.THEMES={
+  etching:{name:'Etching',paper:'#fbfbf8',ink:'#161616',land:'#e8e8e1',water:'#f7f7f3',line:'#111',river:'#282828',accent:'#111',muted:'#777'},
+  archive:{name:'Archive',paper:'#f8f5eb',ink:'#202018',land:'#c9d2bc',water:'#dbe7e7',line:'#31403a',river:'#6d99ad',accent:'#d74c30',muted:'#7a766a'},
+  graphite:{name:'Graphite',paper:'#f3f3ef',ink:'#222',land:'#d8d8d2',water:'#ecece7',line:'#2b2b2b',river:'#666',accent:'#111',muted:'#777'},
+  ocean:{name:'Ocean',paper:'#eef7f6',ink:'#103137',land:'#cbd6b9',water:'#b9dce2',line:'#183d4a',river:'#277a90',accent:'#ff6b3d',muted:'#557075'},
+  night:{name:'Night',paper:'#151816',ink:'#e9efe2',land:'#26362c',water:'#11191f',line:'#c7d4c2',river:'#75a7b8',accent:'#b6ff59',muted:'#8b958c'},
+  survey:{name:'Survey',paper:'#faf8ef',ink:'#191919',land:'#ede8d7',water:'#f2f0e5',line:'#1f1f1f',river:'#48778a',accent:'#e1412e',muted:'#6e6a60'},
+  signal:{name:'Signal',paper:'#f4f1e8',ink:'#101010',land:'#e0e4cc',water:'#e8f0f1',line:'#1d281e',river:'#587d8a',accent:'#39ff14',muted:'#777'}
+};

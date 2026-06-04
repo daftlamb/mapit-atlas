@@ -1,0 +1,37 @@
+window.state={
+  region:'Italy',
+  template:'mosaic',
+  theme:'etching',
+  size:'a',
+  scale:'1:50m',
+  projection:'Equirectangular',
+  density:72,
+  margin:82,
+  terrainMinTiles:12,
+  terrainMaxTiles:36,
+  title:'ITALY',
+  subtitle:'Mediterranean survey mosaic',
+  notes:'Coastline, selected settlements, drainage and graticule layers rendered as an editorial atlas study.',
+  mapboxToken:localStorage.getItem('mapitAtlasMapboxToken')||'',
+  terrain:null,
+  terrainLoading:false,
+  terrainError:null,
+  osm:null,
+  osmLoading:false,
+  osmError:null,
+  bio:{records:[],loading:false,error:null,region:null},
+  gbif:{birds:[],plants:[],loading:false,error:null,region:null},
+  annotationFx:'dither',
+  annotationFxStrength:Number(localStorage.getItem('mapitAtlasFxStrength')||62),
+  annotationPlantIcon:localStorage.getItem('mapitAtlasPlantIcon')||'leaf',
+  annotationOffsets:{},
+  audioStatus:'',
+  xenoKey:localStorage.getItem('mapitAtlasXenoKey')||'',
+  view:null,
+  boundaries:{},
+  loadingBoundary:false,
+  layers:{land:true,water:true,grid:true,roads:false,relief:true,contours:true,coastline:true,rivers:false,lakes:false,cities:false,graticule:false,borders:false,scale:true,inset:false,legend:false,annotations:true}
+};
+
+window.getState=function getState(){return state;}
+window.updateState=function updateState(patch){Object.assign(state, patch);return state;}

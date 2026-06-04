@@ -1,0 +1,13 @@
+window.OSM_VECTOR_TILEJSON_URL='https://vector.openstreetmap.org/shortbread_v1/tilejson.json';
+window.OSM_RENDER_LIMITS={landcover:42,waterPolygons:70,waterLines:80,roads:34,nodes:22,maxPoints:32,waterPoints:80,coastPoints:180};
+window.ANNOTATION_ASSETS={
+  plant:'./assets/annotations/plant-cutout.png',
+  plantIcons:{
+    leaf:'./assets/annotations/lucide-leaf.svg',
+    sprout:'./assets/annotations/lucide-sprout.svg',
+    tree:'./assets/annotations/lucide-tree.svg',
+    flower:'./assets/annotations/lucide-flower.svg'
+  },
+  birdIcon:'./assets/annotations/lucide-bird.svg',
+  birds:['./assets/annotations/bird-photo-a.png','./assets/annotations/bird-photo-b.png']
+};
